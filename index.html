@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Анализ зарплат в Data Science (2020–2024) | Олеся Антонюк</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgDeep: '#070B14',
+            bgCard: '#0F172A',
+            neonCyan: '#06B6D4',
+            neonPurple: '#8B5CF6',
+            neonEmerald: '#10B981',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #070B14;
+      color: #F1F5F9;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Фоновое неоновое свечение */
+    .hero-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(6, 182, 212, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.15), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.10), transparent 40%);
+    }
+
+    /* Glassmorphism-карточки */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(6, 182, 212, 0.45);
+      box-shadow: 0 14px 36px -12px rgba(6, 182, 212, 0.2);
+    }
+
+    /* Кастомный скроллбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070B14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Стилизация выпадающих списков */
+    select option {
+      background-color: #0F172A;
+      color: #F1F5F9;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-50 bg-[#070B14]/85 backdrop-blur-lg border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Логотип -->
+        <a href="#top" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 text-slate-950"></i>
+          </div>
+          <div>
+            <span class="font-bold text-white tracking-tight block leading-none text-sm sm:text-base">DS Salaries EDA</span>
+            <span class="text-[11px] text-cyan-400 font-mono">2020–2024 • N = 14 838</span>
+          </div>
+        </a>
+
+        <!-- Десктоп-навигация -->
+        <nav class="hidden lg:flex items-center gap-1">
+          <a href="#kpi" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">KPI</a>
+          <a href="#dynamics" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Динамика</a>
+          <a href="#professions" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Профессии</a>
+          <a href="#geography" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">География</a>
+          <a href="#calculator" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Калькулятор</a>
+          <a href="#conclusions" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Выводы и код</a>
+        </nav>
+
+        <!-- Бейдж автора + кнопка мобильного меню -->
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-900/90 border border-slate-700/80 text-slate-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Олеся Антонюк
+          </span>
+          <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 transition" aria-label="Меню">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Мобильное меню -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-800/80 space-y-1">
+        <a href="#kpi" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">KPI</a>
+        <a href="#dynamics" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Динамика</a>
+        <a href="#professions" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Профессии</a>
+        <a href="#geography" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">География</a>
+        <a href="#calculator" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Калькулятор</a>
+        <a href="#conclusions" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Выводы и код</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="top" class="hero-bg relative pt-12 pb-16 sm:pt-16 sm:pb-20 border-b border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Бейджи стека -->
+      <div class="flex flex-wrap items-center gap-2 mb-6">
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-medium bg-cyan-500/15 border border-cyan-500/35 text-cyan-300">Python</span>
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-medium bg-violet-500/15 border border-violet-500/35 text-violet-300">Pandas</span>
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-medium bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">Matplotlib</span>
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-medium bg-slate-800/90 border border-slate-700 text-slate-300">EDA</span>
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-medium bg-cyan-500/10 border border-cyan-400/30 text-cyan-200">14 838 записей</span>
+      </div>
+
+      <!-- Заголовок и подзаголовок -->
+      <div class="max-w-4xl">
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          Анализ зарплат в <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-violet-400 to-emerald-400">Data Science</span> (2020–2024)
+        </h1>
+        <p class="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed">
+          Исследование рынка труда в сфере работы с большими данными: влияние опыта, специализации, формата работы, размера компании и локации на уровень дохода.
+        </p>
+      </div>
+
+      <!-- ==================== KPI BLOCK (5 CARDS) ==================== -->
+      <div id="kpi" class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 scroll-mt-24">
+        <!-- KPI 1 -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-slate-400">
+            <span>Респонденты</span>
+            <i data-lucide="users" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <div class="mt-3 text-3xl font-bold text-white">14 838</div>
+          <div class="mt-1.5 text-xs text-slate-400">88 стран • 153 профессии</div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-slate-400">
+            <span>Средняя зарплата</span>
+            <i data-lucide="dollar-sign" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div class="mt-3 text-3xl font-bold text-emerald-400">$149 875</div>
+          <div class="mt-1.5 text-xs text-slate-400">в год (USD)</div>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-slate-400">
+            <span>Медиана</span>
+            <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <div class="mt-3 text-3xl font-bold text-cyan-400">$141 300</div>
+          <div class="mt-1.5 text-xs text-slate-400">25% — $102K • 75% — $185.9K</div>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-slate-400">
+            <span>Разброс зарплат</span>
+            <i data-lucide="arrow-left-right" class="w-4 h-4 text-violet-400"></i>
+          </div>
+          <div class="mt-3 text-xl sm:text-2xl font-bold text-white">$15K — $800K</div>
+          <div class="mt-1.5 text-xs text-slate-400">мин. и макс. в датасете</div>
+        </div>
+
+        <!-- KPI 5 -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-slate-400">
+            <span>Топ-4 профессии</span>
+            <i data-lucide="pie-chart" class="w-4 h-4 text-violet-400"></i>
+          </div>
+          <div class="mt-3 text-3xl font-bold text-violet-400">66.8%</div>
+          <div class="mt-1.5 text-xs text-slate-400">DE, DS, DA, ML Engineer</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== СЕКЦИЯ 1: ДИНАМИКА ПО ГОДАМ ==================== -->
+  <section id="dynamics" class="py-16 border-b border-slate-800/70 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Секция 01 • Временные ряды</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-white">Динамика зарплат по годам (2020–2024)</h2>
+          <p class="mt-2 text-sm text-slate-400">Устойчивый рост компенсаций с 2020 по 2024 год как в целом по рынку, так и на каждом уровне грейда.</p>
+        </div>
+
+        <!-- Переключатель режимов -->
+        <div class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-slate-700/80 self-start">
+          <button id="dynModeOverall" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-cyan-500 text-slate-950 transition">
+            Общая динамика
+          </button>
+          <button id="dynModeExp" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition">
+            По уровню опыта
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="relative h-80 sm:h-96">
+          <canvas id="dynamicsChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== СЕКЦИЯ 2: ОПЫТ И ФОРМАТ РАБОТЫ ==================== -->
+  <section class="py-16 border-b border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <span class="text-xs font-mono uppercase tracking-wider text-violet-400">Секция 02 • Грейды и локальность</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-white">Опыт работы и формат занятости</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- График А: Опыт -->
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-base font-bold text-white">Средняя зарплата по уровню опыта</h3>
+              <p class="text-xs text-slate-400">Рост дохода более чем в 2 раза от Junior к Executive</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 text-xs font-mono text-cyan-400">EN → EX</span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="experienceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- График Б: Формат работы -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h3 class="text-base font-bold text-white">Формат работы (remote_ratio)</h3>
+                <p class="text-xs text-slate-400">Средняя зарплата и число респондентов</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 text-xs font-mono text-emerald-400">0% / 50% / 100%</span>
+            </div>
+            <div class="relative h-56">
+              <canvas id="remoteChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Аналитическая сноска -->
+          <div class="mt-5 p-4 rounded-xl bg-violet-500/10 border border-violet-500/25 flex items-start gap-3">
+            <i data-lucide="info" class="w-5 h-5 text-violet-400 shrink-0 mt-0.5"></i>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <strong class="text-white">Почему гибрид (50%) ниже остальных?</strong> На гибридный формат приходится малая выборка (всего 248 чел.), и в датасете он чаще встречается в странах с более низким уровнем зарплат, небольших компаниях и на позициях с меньшим опытом.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== СЕКЦИЯ 3: ТОП-10 ПРОФЕССИЙ ==================== -->
+  <section id="professions" class="py-16 border-b border-slate-800/70 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Секция 03 • Специализации</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-white">Топ-10 профессий в Data Science</h2>
+          <p class="mt-2 text-sm text-slate-400">Сравнение популярности и уровня оплаты труда среди ключевых ролей.</p>
+        </div>
+
+        <!-- Переключатель -->
+        <div class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-slate-700/80 self-start">
+          <button id="profModeCount" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-emerald-500 text-slate-950 transition">
+            По количеству
+          </button>
+          <button id="profModeSalary" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition">
+            По средней зарплате
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Горизонтальный Bar-график -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+          <div class="relative h-96">
+            <canvas id="professionsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Таблица мин/макс для Топ-4 -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-white">Разброс зарплат Топ-4 профессий</h3>
+              <span class="text-xs font-mono text-cyan-400">66.8% рынка</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-5">Минимальная, средняя и максимальная годовая оплата труда (USD).</p>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-700/80 text-slate-400 font-mono text-[11px] uppercase">
+                    <th class="py-2.5 pr-2">Профессия</th>
+                    <th class="py-2.5 px-2 text-right">Мин.</th>
+                    <th class="py-2.5 px-2 text-right">Средняя</th>
+                    <th class="py-2.5 pl-2 text-right">Макс.</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 font-mono">
+                  <tr class="hover:bg-slate-800/40 transition">
+                    <td class="py-3 pr-2 font-sans font-medium text-white">Data Engineer<span class="block text-[11px] text-slate-400 font-mono">21.3% • 3 162 чел.</span></td>
+                    <td class="py-3 px-2 text-right text-slate-300">$17 025</td>
+                    <td class="py-3 px-2 text-right text-cyan-400 font-semibold">$146 780</td>
+                    <td class="py-3 pl-2 text-right text-emerald-400">$750 000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-800/40 transition">
+                    <td class="py-3 pr-2 font-sans font-medium text-white">Data Scientist<span class="block text-[11px] text-slate-400 font-mono">20.3% • 3 015 чел.</span></td>
+                    <td class="py-3 px-2 text-right text-slate-300">$16 000</td>
+                    <td class="py-3 px-2 text-right text-cyan-400 font-semibold">$154 180</td>
+                    <td class="py-3 pl-2 text-right text-emerald-400">$750 000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-800/40 transition">
+                    <td class="py-3 pr-2 font-sans font-medium text-white">Data Analyst<span class="block text-[11px] text-slate-400 font-mono">14.8% • 2 189 чел.</span></td>
+                    <td class="py-3 px-2 text-right text-slate-300">$15 000</td>
+                    <td class="py-3 px-2 text-right text-cyan-400 font-semibold">$108 032</td>
+                    <td class="py-3 pl-2 text-right text-emerald-400">$774 000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-800/40 transition">
+                    <td class="py-3 pr-2 font-sans font-medium text-white">ML Engineer<span class="block text-[11px] text-slate-400 font-mono">10.4% • 1 542 чел.</span></td>
+                    <td class="py-3 px-2 text-right text-slate-300">$20 000</td>
+                    <td class="py-3 px-2 text-right text-violet-400 font-semibold">$188 015</td>
+                    <td class="py-3 pl-2 text-right text-emerald-400">$750 000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-800/80 text-xs text-slate-400">
+            Лидер по средней зарплате среди Топ-10 — <span class="text-emerald-400 font-semibold">Research Scientist ($194 217)</span>, далее <span class="text-violet-400 font-semibold">Applied Scientist ($190 351)</span> и <span class="text-cyan-400 font-semibold">Research Engineer ($190 155)</span>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== СЕКЦИЯ 4: ГЕОГРАФИЯ И РАЗМЕР КОМПАНИИ ==================== -->
+  <section id="geography" class="py-16 border-b border-slate-800/70 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Секция 04 • Локация и масштаб</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-white">География Data Scientist и Размер компании</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- График А: Топ-10 стран Data Scientist -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="text-base font-bold text-white">Топ-10 стран по числу Data Scientists</h3>
+              <p class="text-xs text-slate-400">Средняя зарплата (USD) и число респондентов (при наведении)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 text-xs font-mono text-cyan-400">87% в США</span>
+          </div>
+          <div class="relative h-80">
+            <canvas id="countriesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- График Б: Размер компании -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h3 class="text-base font-bold text-white">Средняя зарплата по размеру компании</h3>
+                <p class="text-xs text-slate-400">S (Малые), M (Средние), L (Крупные)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 text-xs font-mono text-emerald-400">M — лидер</span>
+            </div>
+            <div class="relative h-64">
+              <canvas id="companySizeChart"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-3 gap-2.5 text-center text-xs">
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">
+              <div class="text-slate-400">Малые (S)</div>
+              <div class="font-mono font-bold text-white mt-0.5">$86 615</div>
+              <div class="text-[11px] text-slate-500">181 чел.</div>
+            </div>
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2.5">
+              <div class="text-emerald-300">Средние (M)</div>
+              <div class="font-mono font-bold text-emerald-400 mt-0.5">$151 451</div>
+              <div class="text-[11px] text-slate-400">13 674 чел.</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">
+              <div class="text-slate-400">Крупные (L)</div>
+              <div class="font-mono font-bold text-cyan-400 mt-0.5">$139 602</div>
+              <div class="text-[11px] text-slate-500">983 чел.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== СЕКЦИЯ 5: ИНТЕРАКТИВНЫЙ КАЛЬКУЛЯТОР ==================== -->
+  <section id="calculator" class="py-16 border-b border-slate-800/70 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <span class="text-xs font-mono uppercase tracking-wider text-violet-400">Секция 05 • Интерактивная модель</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-white">Калькулятор-оценщик зарплаты</h2>
+        <p class="mt-2 text-sm text-slate-400">Рассчитайте ориентировочный доход в USD на основе коэффициентов из исследования (относительно среднего по рынку $149 875).</p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Форма выбора -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Профессия -->
+          <div>
+            <label for="calcProf" class="block text-xs font-medium text-slate-300 mb-2">Профессия (Топ-10)</label>
+            <select id="calcProf" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400 transition">
+              <option value="146780">Data Engineer</option>
+              <option value="154180" selected>Data Scientist</option>
+              <option value="108032">Data Analyst</option>
+              <option value="188015">Machine Learning Engineer</option>
+              <option value="194217">Research Scientist</option>
+              <option value="159616">Analytics Engineer</option>
+              <option value="190351">Applied Scientist</option>
+              <option value="163500">Data Architect</option>
+              <option value="190155">Research Engineer</option>
+              <option value="140674">Business Intelligence Engineer</option>
+            </select>
+          </div>
+
+          <!-- Уровень опыта -->
+          <div>
+            <label for="calcExp" class="block text-xs font-medium text-slate-300 mb-2">Уровень опыта</label>
+            <select id="calcExp" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400 transition">
+              <option value="91657">EN — Junior ($91 657 ср.)</option>
+              <option value="125387">MI — Middle ($125 387 ср.)</option>
+              <option value="163701" selected>SE — Senior ($163 701 ср.)</option>
+              <option value="194730">EX — Executive ($194 730 ср.)</option>
+            </select>
+          </div>
+
+          <!-- Формат работы -->
+          <div>
+            <label for="calcRemote" class="block text-xs font-medium text-slate-300 mb-2">Формат работы</label>
+            <select id="calcRemote" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400 transition">
+              <option value="153847" selected>Офис (0% удалёнки)</option>
+              <option value="145110">Удалённо (100%)</option>
+              <option value="83057">Гибрид (50%)</option>
+            </select>
+          </div>
+
+          <!-- Размер компании -->
+          <div>
+            <label for="calcSize" class="block text-xs font-medium text-slate-300 mb-2">Размер компании</label>
+            <select id="calcSize" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400 transition">
+              <option value="86615">S — Малая компания</option>
+              <option value="151451" selected>M — Средняя компания</option>
+              <option value="139602">L — Крупная компания</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Результат расчёта -->
+        <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-cyan-500/15 via-violet-500/15 to-emerald-500/15 border border-cyan-500/30 p-6 text-center">
+          <div class="text-xs font-mono uppercase tracking-wider text-cyan-300">Оценочный доход (USD)</div>
+          <div id="calcAnnual" class="mt-2 text-4xl sm:text-5xl font-extrabold text-white font-mono tracking-tight">$174 867</div>
+          <div class="mt-1 text-xs text-slate-400">в год (gross)</div>
+
+          <div class="mt-5 pt-4 border-t border-slate-700/60 flex items-center justify-around">
+            <div>
+              <div class="text-[11px] text-slate-400">В месяц</div>
+              <div id="calcMonthly" class="text-lg font-bold text-emerald-400 font-mono">$14 572</div>
+            </div>
+            <div class="h-8 w-px bg-slate-700/60"></div>
+            <div>
+              <div class="text-[11px] text-slate-400">К среднему рынку</div>
+              <div id="calcVsMarket" class="text-lg font-bold text-violet-300 font-mono">+16.7%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== СЕКЦИЯ 6: ВЫВОДЫ И PYTHON-КОД ==================== -->
+  <section id="conclusions" class="py-16 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Секция 06 • Итоги и воспроизводимость</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-white">Ключевые выводы исследования</h2>
+      </div>
+
+      <!-- 4 карточки с выводами -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <div class="glass-card glass-card-hover rounded-2xl p-5">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center mb-4">
+            <i data-lucide="trending-up" class="w-5 h-5 text-cyan-400"></i>
+          </div>
+          <h3 class="text-sm font-bold text-white mb-2">Устойчивый рост (2020–2024)</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Средняя зарплата выросла со $102 251 в 2020 до $151 510 в 2024 году (+48%), а медиана — с $79 833 до $140 000 (+75%), подтверждая высокий спрос на рынке.
+          </p>
+        </div>
+
+        <div class="glass-card glass-card-hover rounded-2xl p-5">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center mb-4">
+            <i data-lucide="cpu" class="w-5 h-5 text-violet-400"></i>
+          </div>
+          <h3 class="text-sm font-bold text-white mb-2">Лидерство ML и Research</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Наиболее высокие средние зарплаты в Топ-10 у Research Scientist ($194K), Applied Scientist ($190K), Research Engineer ($190K) и ML Engineer ($188K).
+          </p>
+        </div>
+
+        <div class="glass-card glass-card-hover rounded-2xl p-5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-4">
+            <i data-lucide="building-2" class="w-5 h-5 text-emerald-400"></i>
+          </div>
+          <h3 class="text-sm font-bold text-white mb-2">Средние компании и офис/удалёнка</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Средние компании (M) платят больше крупных ($151.5K против $139.6K). Офис ($153.8K) и полная удалёнка ($145.1K) уверенно опережают гибрид ($83.1K).
+          </p>
+        </div>
+
+        <div class="glass-card glass-card-hover rounded-2xl p-5">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center mb-4">
+            <i data-lucide="globe" class="w-5 h-5 text-cyan-400"></i>
+          </div>
+          <h3 class="text-sm font-bold text-white mb-2">США и Канада — главные хабы</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            США аккумулируют основную долю Data Scientists (2 613 чел., ср. $163K). Канада ($155K) также сочетает высокий доход и развитый рынок вакансий.
+          </p>
+        </div>
+      </div>
+
+      <!-- Блок Python-кода -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">ds_salaries_eda.py</span>
+          </div>
+          <button id="copyCodeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span id="copyBtnText">Копировать код</span>
+          </button>
+        </div>
+        <pre id="pythonCodeBlock" class="p-5 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-300"><code>import pandas as pd
+import matplotlib.pyplot as plt
+
+# 1. Загрузка датасета (14 838 записей, 88 стран, 153 профессии)
+data = pd.read_csv('DataScience_salaries_2024.csv')
+print(data['salary_in_usd'].describe())
+
+# 2. Динамика средней и медианной зарплаты по годам
+yearly = data.groupby('work_year')['salary_in_usd'].agg(['mean', 'median']).round(0)
+print(yearly)
+
+# 3. Зависимость зарплаты от уровня опыта и формата работы
+exp_stats = data.groupby('experience_level')['salary_in_usd'].agg(['count', 'mean']).sort_values('mean')
+remote_stats = data.groupby('remote_ratio')['salary_in_usd'].agg(['count', 'mean'])
+
+# 4. Топ-10 профессий и разброс (min/max) для Топ-4
+top_jobs = data.groupby('job_title')['salary_in_usd'].agg(['count', 'mean', 'min', 'max'])
+top_10 = top_jobs.sort_values('count', ascending=False).head(10)
+
+# 5. География Data Scientist и влияние размера компании
+ds_geo = (
+    data[data['job_title'] == 'Data Scientist']
+    .groupby('employee_residence')['salary_in_usd']
+    .agg(['count', 'mean'])
+    .sort_values('count', ascending=False)
+    .head(10)
+)
+size_stats = data.groupby('company_size')['salary_in_usd'].agg(['count', 'mean'])
+
+# Визуализация динамики
+plt.figure(figsize=(10, 5))
+plt.plot(yearly.index, yearly['mean'], marker='o', label='Средняя ($)')
+plt.plot(yearly.index, yearly['median'], marker='s', label='Медиана ($)')
+plt.title('Динамика зарплат в Data Science (2020–2024)')
+plt.legend()
+plt.grid(True)
+plt.show()</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-800/80 bg-[#050810] py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-400">
+      <div class="font-medium text-slate-200">
+        Автор проекта: <span class="text-cyan-400">Олеся Антонюк</span> • Python, Pandas, Matplotlib
+      </div>
+      <div class="text-xs font-mono text-slate-500">
+        DataScience_salaries_2024.csv • 14 838 записей
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // Инициализация иконок Lucide
+    lucide.createIcons();
+
+    // Мобильное меню
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    // Глобальные настройки Chart.js
+    Chart.defaults.color = '#94A3B8';
+    Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+    Chart.defaults.font.family = 'Inter, sans-serif';
+
+    const fmtUSD = (v) => '$' + Math.round(v).toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
+
+    // ==================== 1. ДИНАМИКА ПО ГОДАМ ====================
+    const years = ['2020', '2021', '2022', '2023', '2024'];
+    const overallDatasets = [
+      {
+        label: 'Средняя ($)',
+        data: [102251, 99922, 134404, 153733, 151510],
+        borderColor: '#06B6D4',
+        backgroundColor: 'rgba(6, 182, 212, 0.14)',
+        borderWidth: 3,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        fill: true,
+        tension: 0.32
+      },
+      {
+        label: 'Медиана ($)',
+        data: [79833, 83872, 132000, 145000, 140000],
+        borderColor: '#10B981',
+        backgroundColor: 'rgba(16, 185, 129, 0.08)',
+        borderWidth: 3,
+        borderDash: [6, 4],
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        fill: false,
+        tension: 0.32
+      }
+    ];
+
+    const expDatasets = [
+      {
+        label: 'Executive (EX)',
+        data: [179958, 186128, 188260, 191314, 203321],
+        borderColor: '#8B5CF6',
+        backgroundColor: '#8B5CF6',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        tension: 0.3
+      },
+      {
+        label: 'Senior (SE)',
+        data: [138649, 125990, 147983, 165421, 168215],
+        borderColor: '#06B6D4',
+        backgroundColor: '#06B6D4',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        tension: 0.3
+      },
+      {
+        label: 'Mid-level (MI)',
+        data: [91871, 86818, 102733, 123821, 136548],
+        borderColor: '#10B981',
+        backgroundColor: '#10B981',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        tension: 0.3
+      },
+      {
+        label: 'Entry-level (EN)',
+        data: [69841, 63463, 80019, 91166, 98309],
+        borderColor: '#F59E0B',
+        backgroundColor: '#F59E0B',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        tension: 0.3
+      }
+    ];
+
+    let dynamicsChart;
+    const renderDynamics = (mode) => {
+      if (dynamicsChart) dynamicsChart.destroy();
+      dynamicsChart = new Chart(document.getElementById('dynamicsChart'), {
+        type: 'line',
+        data: {
+          labels: years,
+          datasets: mode === 'overall' ? overallDatasets : expDatasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 18 } },
+            tooltip: {
+              backgroundColor: '#070B14',
+              borderColor: 'rgba(148, 163, 184, 0.25)',
+              borderWidth: 1,
+              callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${fmtUSD(ctx.raw)}` }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              ticks: { callback: (v) => '$' + (v / 1000) + 'K' }
+            }
+          }
+        }
+      });
+    };
+    renderDynamics('overall');
+
+    const dynModeOverall = document.getElementById('dynModeOverall');
+    const dynModeExp = document.getElementById('dynModeExp');
+    dynModeOverall.addEventListener('click', () => {
+      dynModeOverall.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-cyan-500 text-slate-950 transition';
+      dynModeExp.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition';
+      renderDynamics('overall');
+    });
+    dynModeExp.addEventListener('click', () => {
+      dynModeExp.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-cyan-500 text-slate-950 transition';
+      dynModeOverall.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition';
+      renderDynamics('exp');
+    });
+
+    // ==================== 2. ОПЫТ И ФОРМАТ РАБОТЫ ====================
+    const expCounts = ['1 148 чел.', '3 553 чел.', '9 696 чел.', '441 чел.'];
+    new Chart(document.getElementById('experienceChart'), {
+      type: 'bar',
+      data: {
+        labels: ['EN (Junior)', 'MI (Middle)', 'SE (Senior)', 'EX (Executive)'],
+        datasets: [{
+          label: 'Средняя зарплата',
+          data: [91657, 125387, 163701, 194730],
+          backgroundColor: ['rgba(245, 158, 11, 0.75)', 'rgba(16, 185, 129, 0.75)', 'rgba(6, 182, 212, 0.75)', 'rgba(139, 92, 246, 0.8)'],
+          borderColor: ['#F59E0B', '#10B981', '#06B6D4', '#8B5CF6'],
+          borderWidth: 1.5,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#070B14',
+            borderColor: 'rgba(148, 163, 184, 0.25)',
+            borderWidth: 1,
+            callbacks: {
+              label: (ctx) => [` Средняя: ${fmtUSD(ctx.raw)}`, ` Респондентов: ${expCounts[ctx.dataIndex]}`]
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: (v) => '$' + (v / 1000) + 'K' } }
+        }
+      }
+    });
+
+    const remoteCounts = ['9 853 чел.', '4 737 чел.', '248 чел.'];
+    new Chart(document.getElementById('remoteChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Офис (0%)', 'Удалённо (100%)', 'Гибрид (50%)'],
+        datasets: [{
+          label: 'Средняя зарплата',
+          data: [153847, 145110, 83057],
+          backgroundColor: ['rgba(6, 182, 212, 0.8)', 'rgba(16, 185, 129, 0.8)', 'rgba(139, 92, 246, 0.65)'],
+          borderColor: ['#06B6D4', '#10B981', '#8B5CF6'],
+          borderWidth: 1.5,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#070B14',
+            borderColor: 'rgba(148, 163, 184, 0.25)',
+            borderWidth: 1,
+            callbacks: {
+              label: (ctx) => [` Средняя: ${fmtUSD(ctx.raw)}`, ` Выборка: ${remoteCounts[ctx.dataIndex]}`]
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: (v) => '$' + (v / 1000) + 'K' } }
+        }
+      }
+    });
+
+    // ==================== 3. ТОП-10 ПРОФЕССИЙ ====================
+    const profData = [
+      { name: 'Data Engineer', count: 3162, share: '21.3%', salary: 146780 },
+      { name: 'Data Scientist', count: 3015, share: '20.3%', salary: 154180 },
+      { name: 'Data Analyst', count: 2189, share: '14.8%', salary: 108032 },
+      { name: 'Machine Learning Engineer', count: 1542, share: '10.4%', salary: 188015 },
+      { name: 'Research Scientist', count: 475, share: '3.2%', salary: 194217 },
+      { name: 'Analytics Engineer', count: 403, share: '2.7%', salary: 159616 },
+      { name: 'Applied Scientist', count: 383, share: '2.6%', salary: 190351 },
+      { name: 'Data Architect', count: 369, share: '2.5%', salary: 163500 },
+      { name: 'Research Engineer', count: 276, share: '1.9%', salary: 190155 },
+      { name: 'Business Intelligence Engineer', count: 230, share: '1.6%', salary: 140674 }
+    ];
+
+    let professionsChart;
+    const renderProfessions = (mode) => {
+      if (professionsChart) professionsChart.destroy();
+      const sorted = mode === 'count'
+        ? [...profData].sort((a, b) => b.count - a.count)
+        : [...profData].sort((a, b) => b.salary - a.salary);
+
+      professionsChart = new Chart(document.getElementById('professionsChart'), {
+        type: 'bar',
+        data: {
+          labels: sorted.map(p => p.name),
+          datasets: [{
+            label: mode === 'count' ? 'Респондентов' : 'Средняя зарплата ($)',
+            data: sorted.map(p => mode === 'count' ? p.count : p.salary),
+            backgroundColor: mode === 'count' ? 'rgba(16, 185, 129, 0.75)' : 'rgba(139, 92, 246, 0.75)',
+            borderColor: mode === 'count' ? '#10B981' : '#8B5CF6',
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#070B14',
+              borderColor: 'rgba(148, 163, 184, 0.25)',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => {
+                  const p = sorted[ctx.dataIndex];
+                  return mode === 'count'
+                    ? [` Респондентов: ${p.count.toLocaleString('ru-RU')} (${p.share})`, ` Средняя: ${fmtUSD(p.salary)}`]
+                    : [` Средняя: ${fmtUSD(p.salary)}`, ` Респондентов: ${p.count.toLocaleString('ru-RU')} (${p.share})`];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { callback: (v) => mode === 'count' ? v : '$' + (v / 1000) + 'K' }
+            },
+            y: { ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+    };
+    renderProfessions('count');
+
+    const profModeCount = document.getElementById('profModeCount');
+    const profModeSalary = document.getElementById('profModeSalary');
+    profModeCount.addEventListener('click', () => {
+      profModeCount.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-emerald-500 text-slate-950 transition';
+      profModeSalary.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition';
+      renderProfessions('count');
+    });
+    profModeSalary.addEventListener('click', () => {
+      profModeSalary.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-violet-500 text-white transition';
+      profModeCount.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition';
+      renderProfessions('salary');
+    });
+
+    // ==================== 4. ГЕОГРАФИЯ И РАЗМЕР КОМПАНИИ ====================
+    const countries = [
+      { label: 'US (США)', count: 2613, salary: 163049 },
+      { label: 'GB (Великобритания)', count: 108, salary: 97913 },
+      { label: 'CA (Канада)', count: 100, salary: 155231 },
+      { label: 'ES (Испания)', count: 59, salary: 45801 },
+      { label: 'FR (Франция)', count: 20, salary: 72933 },
+      { label: 'IN (Индия)', count: 14, salary: 32992 },
+      { label: 'DE (Германия)', count: 14, salary: 70011 },
+      { label: 'EG (Египет)', count: 8, salary: 144375 },
+      { label: 'AU (Австралия)', count: 8, salary: 117036 },
+      { label: 'LV (Латвия)', count: 8, salary: 60877 }
+    ];
+
+    new Chart(document.getElementById('countriesChart'), {
+      type: 'bar',
+      data: {
+        labels: countries.map(c => c.label),
+        datasets: [{
+          label: 'Средняя зарплата DS ($)',
+          data: countries.map(c => c.salary),
+          backgroundColor: countries.map(c => c.salary >= 140000 ? 'rgba(6, 182, 212, 0.8)' : 'rgba(139, 92, 246, 0.65)'),
+          borderColor: countries.map(c => c.salary >= 140000 ? '#06B6D4' : '#8B5CF6'),
+          borderWidth: 1.5,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#070B14',
+            borderColor: 'rgba(148, 163, 184, 0.25)',
+            borderWidth: 1,
+            callbacks: {
+              label: (ctx) => {
+                const c = countries[ctx.dataIndex];
+                return [` Средняя зарплата: ${fmtUSD(c.salary)}`, ` Data Scientists: ${c.count.toLocaleString('ru-RU')} чел.`];
+              }
+            }
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { callback: (v) => '$' + (v / 1000) + 'K' } },
+          y: { ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+
+    const sizeCounts = ['181 чел.', '13 674 чел.', '983 чел.'];
+    new Chart(document.getElementById('companySizeChart'), {
+      type: 'bar',
+      data: {
+        labels: ['S (Малые)', 'M (Средние)', 'L (Крупные)'],
+        datasets: [{
+          label: 'Средняя зарплата',
+          data: [86615, 151451, 139602],
+          backgroundColor: ['rgba(148, 163, 184, 0.55)', 'rgba(16, 185, 129, 0.8)', 'rgba(6, 182, 212, 0.75)'],
+          borderColor: ['#94A3B8', '#10B981', '#06B6D4'],
+          borderWidth: 1.5,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#070B14',
+            borderColor: 'rgba(148, 163, 184, 0.25)',
+            borderWidth: 1,
+            callbacks: {
+              label: (ctx) => [` Средняя: ${fmtUSD(ctx.raw)}`, ` Выборка: ${sizeCounts[ctx.dataIndex]}`]
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: (v) => '$' + (v / 1000) + 'K' } }
+        }
+      }
+    });
+
+    // ==================== 5. КАЛЬКУЛЯТОР ЗАРПЛАТЫ ====================
+    const MARKET_AVG = 149875;
+    const calcProf = document.getElementById('calcProf');
+    const calcExp = document.getElementById('calcExp');
+    const calcRemote = document.getElementById('calcRemote');
+    const calcSize = document.getElementById('calcSize');
+    const calcAnnual = document.getElementById('calcAnnual');
+    const calcMonthly = document.getElementById('calcMonthly');
+    const calcVsMarket = document.getElementById('calcVsMarket');
+
+    const updateCalculator = () => {
+      const baseProf = parseFloat(calcProf.value);
+      const expFactor = parseFloat(calcExp.value) / MARKET_AVG;
+      const remoteFactor = parseFloat(calcRemote.value) / MARKET_AVG;
+      const sizeFactor = parseFloat(calcSize.value) / MARKET_AVG;
+
+      // Комбинированная оценка на основе коэффициентов исследования
+      const annual = Math.round(baseProf * expFactor * remoteFactor * sizeFactor);
+      const monthly = Math.round(annual / 12);
+      const diffPct = (((annual - MARKET_AVG) / MARKET_AVG) * 100).toFixed(1);
+
+      calcAnnual.textContent = fmtUSD(annual);
+      calcMonthly.textContent = fmtUSD(monthly);
+      calcVsMarket.textContent = (diffPct >= 0 ? '+' : '') + diffPct + '%';
+      calcVsMarket.className = 'text-lg font-bold font-mono ' + (diffPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
+    };
+
+    [calcProf, calcExp, calcRemote, calcSize].forEach(el => el.addEventListener('change', updateCalculator));
+    updateCalculator();
+
+    // ==================== 6. КОПИРОВАНИЕ КОДА ====================
+    document.getElementById('copyCodeBtn').addEventListener('click', () => {
+      const codeText = document.getElementById('pythonCodeBlock').innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = codeText;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const btnText = document.getElementById('copyBtnText');
+        btnText.textContent = 'Скопировано!';
+        setTimeout(() => { btnText.textContent = 'Копировать код'; }, 1800);
+      } catch (e) {}
+      document.body.removeChild(textarea);
+    });
+  </script>
+</body>
+</html>
